@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Prompt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #191919;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .widget {
+      background: #191919;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      width: 100%;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: #a09a92;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      text-align: left;
+    }
+
+    .divider {
+      width: 32px;
+      height: 1px;
+      background: #2a2725;
+      margin: 0.85rem 0;
+    }
+
+    .prompt-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: #f2efea;
+      line-height: 1.7;
+      text-align: left;
+    }
+
+    .category-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #6b6660;
+      letter-spacing: 0.12em;
+      text-align: left;
+      margin-top: 0.6rem;
+    }
+
+    .create-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      background: rgba(126, 184, 208, 0.12);
+      border: 1px solid rgba(126, 184, 208, 0.2);
+      border-radius: 6px;
+      padding: 0.4rem 0.85rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #7eb8d0;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .create-btn:hover {
+      background: rgba(126, 184, 208, 0.2);
+      border-color: rgba(126, 184, 208, 0.35);
+    }
+
+    .create-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .notion-link {
+      display: inline-block;
+      margin-top: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #7eb8d0;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .notion-link.visible {
+      opacity: 1;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header-label">Creative Prompt</div>
+    <div class="divider"></div>
+    <div class="prompt-text" id="prompt-text"></div>
+    <div class="category-label" id="category-label"></div>
+    <div class="action-row" style="margin-top: 1rem;">
+      <button class="create-btn" id="create-btn">Create This</button>
+      <a class="notion-link" id="notion-link" href="#" target="_blank">Open in Notion →</a>
+    </div>
+  </div>
+
+  <script>
+    const CORS_PROXY = 'https://cors-proxy.kyle-d7d.workers.dev';
+    const DB_JOURNAL = '3226a121-2986-816e-a777-da5ab00e6126';
+
+    const prompts = [
+      // Music (20)
+      { text: "Write a verse about a city that never sleeps.", category: "Music" },
+      { text: "What does loneliness sound like?", category: "Music" },
+      { text: "Compose a hook using only 5 words.", category: "Music" },
+      { text: "Write from the perspective of an instrument.", category: "Music" },
+      { text: "What would your life sound like as a 3-minute song?", category: "Music" },
+      { text: "Write a bridge that changes everything.", category: "Music" },
+      { text: "Create a melody from a conversation you overheard.", category: "Music" },
+      { text: "What emotion have you never written a song about? Write it now.", category: "Music" },
+      { text: "Write a song that begins where another one ends.", category: "Music" },
+      { text: "Capture the feeling of 3am in a track.", category: "Music" },
+      { text: "Write a lyric that only makes sense on the second listen.", category: "Music" },
+      { text: "What would rain sound like if it had a voice?", category: "Music" },
+      { text: "Compose something in a key you've never worked in.", category: "Music" },
+      { text: "Write the song you wish existed when you were younger.", category: "Music" },
+      { text: "What does ambition sound like? Give it a tempo.", category: "Music" },
+      { text: "Write a verse with no rhymes — only rhythm.", category: "Music" },
+      { text: "Create a sound that feels like a door closing.", category: "Music" },
+      { text: "What's the sound of a decision being made?", category: "Music" },
+      { text: "Write something that starts quiet and ends enormous.", category: "Music" },
+      { text: "Compose a piece that tells a story without any words.", category: "Music" },
+
+      // Visual (16)
+      { text: "Design a scene that represents growth.", category: "Visual" },
+      { text: "What color is your current mood? Build around it.", category: "Visual" },
+      { text: "Create something using only geometric shapes.", category: "Visual" },
+      { text: "Visualize a memory from childhood.", category: "Visual" },
+      { text: "Render a world where gravity works differently.", category: "Visual" },
+      { text: "Design a space that feels like solitude but not loneliness.", category: "Visual" },
+      { text: "Create an image that holds two contradictions at once.", category: "Visual" },
+      { text: "What does the feeling of relief look like?", category: "Visual" },
+      { text: "Draw something you can't photograph.", category: "Visual" },
+      { text: "Illustrate the moment just before something changes.", category: "Visual" },
+      { text: "Create a composition using only one color in every shade.", category: "Visual" },
+      { text: "Design a symbol for something that has no name.", category: "Visual" },
+      { text: "What does time feel like? Show it visually.", category: "Visual" },
+      { text: "Create art using only negative space.", category: "Visual" },
+      { text: "Illustrate a texture you've never seen but can imagine.", category: "Visual" },
+      { text: "Render an emotion as an environment.", category: "Visual" },
+
+      // Writing (16)
+      { text: "Describe a place you've never been but can feel.", category: "Writing" },
+      { text: "Write a letter to your future self.", category: "Writing" },
+      { text: "Tell a story in exactly 50 words.", category: "Writing" },
+      { text: "What would silence say if it could speak?", category: "Writing" },
+      { text: "Describe a color to someone who can't see.", category: "Writing" },
+      { text: "Write a scene that takes place in the last 10 seconds of something.", category: "Writing" },
+      { text: "Write the apology you never received.", category: "Writing" },
+      { text: "Describe your city as if you were seeing it for the last time.", category: "Writing" },
+      { text: "Write a conversation between two versions of yourself.", category: "Writing" },
+      { text: "What does a decision feel like from the inside?", category: "Writing" },
+      { text: "Write a paragraph with no adjectives.", category: "Writing" },
+      { text: "Tell a story that starts at the end.", category: "Writing" },
+      { text: "Write something honest that you've never said out loud.", category: "Writing" },
+      { text: "Describe home without using the word 'home'.", category: "Writing" },
+      { text: "Write from the perspective of an object that's been forgotten.", category: "Writing" },
+      { text: "What's the story behind a scar — real or imagined?", category: "Writing" },
+
+      // Abstract (11)
+      { text: "Create something inspired by the number 7.", category: "Abstract" },
+      { text: "What does Tuesday feel like?", category: "Abstract" },
+      { text: "Build something that represents balance.", category: "Abstract" },
+      { text: "Express motion without showing movement.", category: "Abstract" },
+      { text: "What would the concept of 'waiting' look or sound like?", category: "Abstract" },
+      { text: "Create something that represents a threshold.", category: "Abstract" },
+      { text: "What does the space between two thoughts feel like?", category: "Abstract" },
+      { text: "Express something true using only lies.", category: "Abstract" },
+      { text: "Create from the perspective of something invisible.", category: "Abstract" },
+      { text: "What does February 3rd feel like as a creative work?", category: "Abstract" },
+      { text: "Build something that begins as one thing and ends as another.", category: "Abstract" },
+    ];
+
+    function getDayOfYear() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      return Math.floor(diff / oneDay);
+    }
+
+    const dayIndex = getDayOfYear();
+    const todaysPrompt = prompts[dayIndex % prompts.length];
+
+    document.getElementById('prompt-text').textContent = todaysPrompt.text;
+    document.getElementById('category-label').textContent = todaysPrompt.category;
+
+    const createBtn = document.getElementById('create-btn');
+    const notionLink = document.getElementById('notion-link');
+
+    createBtn.addEventListener('click', async () => {
+      createBtn.disabled = true;
+      createBtn.textContent = 'Creating...';
+
+      const today = new Date().toISOString().split('T')[0];
+
+      const pagePayload = {
+        parent: { database_id: DB_JOURNAL },
+        properties: {
+          Name: {
+            title: [{ text: { content: todaysPrompt.text } }]
+          },
+          Area: {
+            multi_select: [{ name: 'Studio' }]
+          },
+          Type: {
+            select: { name: 'Creative' }
+          },
+          Tags: {
+            multi_select: [
+              { name: 'Creative Prompt' },
+              { name: todaysPrompt.category }
+            ]
+          },
+          Date: {
+            date: { start: today }
+          }
+        }
+      };
+
+      try {
+        const response = await fetch(`${CORS_PROXY}/v1/pages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pagePayload)
+        });
+
+        const data = await response.json();
+
+        if (data && data.url) {
+          notionLink.href = data.url;
+          notionLink.classList.add('visible');
+          createBtn.textContent = 'Created';
+
+          setTimeout(() => {
+            notionLink.classList.remove('visible');
+            createBtn.textContent = 'Create This';
+            createBtn.disabled = false;
+          }, 8000);
+        } else {
+          throw new Error('No URL returned');
+        }
+      } catch (err) {
+        console.error('Failed to create Notion page:', err);
+        createBtn.textContent = 'Error — Retry';
+        createBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
